@@ -1,7 +1,9 @@
+import axios from "axios";
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { registerUser } from '../services/authService';
-import axios from "axios";
 
 const Register = () => {
   const [role, setRole] = useState('PLAYER');
@@ -53,6 +55,10 @@ const Register = () => {
   // SEND OTP
   // ---------------------------
   const sendOtp = async () => {
+    if (!formData.email) {
+      setErrors({ ...errors, email: 'Email is required to send OTP' });
+      return;
+    }
     try {
       const res = await axios.post("http://localhost:8080/users/otp/send", {
         email: formData.email,
@@ -60,34 +66,40 @@ const Register = () => {
 
       setOtpSent(true);
       setOtpMsg("OTP sent to your email!");
-    } catch {
+      toast.success("OTP sent to your email!");
+    } catch (err) {
+      console.error(err);
       setOtpMsg("Failed to send OTP.");
+      toast.error("Failed to send OTP.");
     }
   };
 
   // ---------------------------
   // VERIFY OTP
   // ---------------------------
- const verifyOtp = async () => {
-  try {
-    const res = await axios.post("http://localhost:8080/users/otp/verify", {
-      email: formData.email,
-      otp: otp,
-    });
+  const verifyOtp = async () => {
+    try {
+      const res = await axios.post("http://localhost:8080/users/otp/verify", {
+        email: formData.email,
+        otp: otp,
+      });
 
-    if (res.data.message === "OTP verified") {   // <--- access message field
-      setOtpVerified(true);
-      setOtpMsg("Email verified successfully!");
-    } else {
+      if (res.data.message === "OTP verified") {   // <--- access message field
+        setOtpVerified(true);
+        setOtpMsg("Email verified successfully!");
+        toast.success("Email verified successfully!");
+      } else {
+        setOtpVerified(false);
+        setOtpMsg(res.data.message || "Invalid OTP. Try again.");
+        toast.error(res.data.message || "Invalid OTP. Try again.");
+      }
+    } catch (err) {
+      console.error(err);
       setOtpVerified(false);
-      setOtpMsg(res.data.message || "Invalid OTP. Try again.");
+      setOtpMsg("OTP verification failed.");
+      toast.error("OTP verification failed.");
     }
-  } catch (err) {
-    console.error(err);
-    setOtpVerified(false);
-    setOtpMsg("OTP verification failed.");
-  }
-};
+  };
 
 
   // ---------------------------
@@ -106,12 +118,13 @@ const Register = () => {
         };
 
         await registerUser(payload);
-        alert("Registration successful!");
-        navigate('/login');
+        toast.success("Registration successful!");
+        setTimeout(() => navigate('/login'), 1500);
 
       } catch (err) {
         console.error("Registration failed", err);
         setApiError('Registration failed. Please try again.');
+        toast.error('Registration failed. Please try again.');
       }
     }
   };
@@ -125,7 +138,7 @@ const Register = () => {
       background: 'radial-gradient(circle at center, rgba(67, 97, 238, 0.1), transparent 70%)'
     }}>
       <div className="glass-card login-card animate-fade-in" style={{ width: '100%', maxWidth: '450px' }}>
-        
+
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <h2 className="logo" style={{ marginBottom: '0.5rem' }}>YuvaKreedaVikasa</h2>
           <p style={{ color: 'var(--text-muted)' }}>Create your account to get started.</p>
@@ -170,7 +183,7 @@ const Register = () => {
 
         {/* Form */}
         <form onSubmit={handleRegister}>
-          
+
           {/* Name */}
           <div className="form-group">
             <label className="form-label">Full Name</label>
@@ -311,7 +324,7 @@ const Register = () => {
         <div style={{ textAlign: 'center', marginTop: '1.5rem', color: 'var(--text-muted)' }}>
           Already have an account? <Link to="/login" style={{ color: 'var(--primary)' }}>Login here</Link>
         </div>
-
+        <ToastContainer />
       </div>
     </div>
   );

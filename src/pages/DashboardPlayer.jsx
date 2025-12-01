@@ -1,15 +1,26 @@
+import { useEffect, useState } from 'react';
 import DashboardLayout from '../components/DashboardLayout';
 
 const DashboardPlayer = () => {
-const storedUser = JSON.parse(localStorage.getItem("loggedUser"));
+  const [user, setUser] = useState({
+    name: 'Loading...',
+    title: 'Player',
+    icon: 'fa-user',
+    color: 'var(--accent)'
+  });
 
-const user = {
-  name: storedUser?.name || "Player",
-  title: storedUser?.sportNames?.join(", ") || "No Sport",
-  icon: "fa-user",
-  color: "var(--accent)"
-};
-
+  useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      const parsedUser = JSON.parse(storedUser);
+      setUser({
+        name: parsedUser.name,
+        title: parsedUser.sportNames ? parsedUser.sportNames.join(', ') : 'Player',
+        icon: 'fa-user',
+        color: 'var(--accent)'
+      });
+    }
+  }, []);
 
   const sidebarItems = [
     { label: 'My Stats', icon: 'fa-chart-simple', active: true },
@@ -32,7 +43,7 @@ const user = {
             <i className="fa-solid fa-baseball-bat-ball" style={{ color: 'var(--primary)', fontSize: '1.5rem' }}></i>
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 700 }}>15</div>
-          <div style={{ color: 'var(--success)', fontSize: '0.9rem' }}>Season 2024</div>
+          <div style={{ color: 'var(--success)', fontSize: '0.9rem' }}>Season 2025</div>
         </div>
         <div className="glass-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
