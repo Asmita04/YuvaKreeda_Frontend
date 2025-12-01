@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { loginUser } from '../services/authService';
 
 const Login = () => {
@@ -34,16 +36,36 @@ const Login = () => {
     if (validate()) {
       try {
         const response = await loginUser({ email: formData.email, password: formData.password });
-        // Store token/user info if needed
+        // Store user info
+        localStorage.setItem('user', JSON.stringify(response));
         console.log("Login success", response);
 
-        // Navigate based on selected role (or role from response if we had real auth)
-        if (role === 'admin') navigate('/dashboard/admin');
-        else if (role === 'coach') navigate('/dashboard/coach');
-        else if (role === 'player') navigate('/dashboard/player');
+        // Show success toast
+        toast.success(`Welcome back, ${response.name}!`, {
+          position: "top-right",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+        });
+
+        // Navigate based on role from response
+        const userRole = response.role; // Role from backend (e.g., "PLAYER", "ADMIN")
+
+        setTimeout(() => {
+          if (userRole === 'ADMIN') navigate('/dashboard/admin');
+          else if (userRole === 'COACH') navigate('/dashboard/coach');
+          else if (userRole === 'PLAYER') navigate('/dashboard/player');
+          else navigate('/'); // Fallback
+        }, 500);
       } catch (err) {
         console.error("Login failed", err);
         setApiError('Login failed. Please check your credentials.');
+        toast.error('Login failed. Please check your credentials.', {
+          position: "top-right",
+          autoClose: 3000,
+        });
       }
     }
   };
@@ -159,6 +181,7 @@ const Login = () => {
           Don't have an account? <Link to="/register" style={{ color: 'var(--primary)' }}>Register here</Link>
         </div>
       </div>
+      <ToastContainer />
     </div>
   );
 };
