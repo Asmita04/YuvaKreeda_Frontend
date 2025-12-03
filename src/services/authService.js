@@ -2,7 +2,7 @@ import api from './api';
 
 export const registerUser = async (userData) => {
   try {
-    const response = await api.post('/users', userData);
+    const response = await api.post('/users/register', userData);
     return response.data;
   } catch (error) {
     throw error;
